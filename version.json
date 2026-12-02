@@ -1,10 +1,10 @@
 {
-  "version": "2.5",
-  "date": "2026-11-27",
+  "version": "2.6",
+  "date": "2026-12-02",
   "apk": 1,
   "notes": [
-    "✨ Tampilan lebih simpel: menu tinggal 6 — Beranda, Catat, Progres, Seru, Teman, Profil",
-    "📝 Makanan, Olahraga & Berat kini di menu Catat; Statistik & Prestasi di Progres; Game & Pet di Seru",
-    "🏠 Beranda lebih ringkas dengan tombol cepat — detail lain di “Lihat lebih lengkap”"
+    "🍱 Menu makanan jadi 938: +606 makanan & minuman baru",
+    "🍛 Kategori baru: masakan daerah, kue & jajan pasar, Jepang/Korea/Asia, kemasan & instan, sehat & diet",
+    "🔎 Pencarian lebih pintar: coklat = cokelat, telor = telur, mi = mie, sop = sup"
   ]
 }
