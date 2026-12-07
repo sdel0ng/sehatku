@@ -1,10 +1,10 @@
 {
-  "version": "2.8",
+  "version": "2.9",
   "date": "2026-12-07",
   "apk": 1,
   "notes": [
-    "🛒 Menu makanan jadi 1.131: +193 menu, termasuk snack & minuman supermarket",
-    "🍿 Kategori baru: Snack supermarket & Minuman kemasan (Chitato, Teh Botol …)",
-    "🍜 Indomie, Mie Sedaap, nugget, roti & es krim kemasan — nilai sesuai label kemasan"
+    "💬 Pesan baru muncul sebagai popup & bisa langsung dibalas",
+    "🔔 Notifikasi Windows/HP: aktifkan di tab Teman atau Profil",
+    "🪟 Tetap muncul walau SehatKu diminimize (selama aplikasinya terbuka)"
   ]
 }

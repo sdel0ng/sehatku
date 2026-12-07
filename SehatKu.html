@@ -592,6 +592,44 @@ body.chat-rail .shell {
   body.chat-full { overflow: hidden; }
 }
 
+/* ---------- Popup chat & notifikasi (v2.9) ---------- */
+.chat-pop {
+  position: fixed; z-index: 60; top: 74px; right: 20px; width: 340px; display: grid; gap: 8px; padding: 12px;
+  background: var(--card); color: var(--text); border: 1px solid var(--line); border-left: 4px solid var(--primary);
+  border-radius: var(--radius); box-shadow: 0 18px 48px rgba(0, 0, 0, .22); animation: popIn .2s ease-out;
+}
+@keyframes popIn { from { opacity: 0; transform: translateY(-10px); } }
+body.chat-rail .chat-pop { right: 244px; }
+.cp-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cp-head .avatar { width: 38px; height: 38px; border-radius: 12px; font-size: 16px; }
+.cp-who { flex: 1; min-width: 0; display: grid; }
+.cp-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-who span { font-size: 12px; color: var(--muted); }
+.cp-msg {
+  display: block; width: 100%; max-height: 7.6em; overflow: hidden; padding: 8px 12px; border: 0; border-radius: 12px;
+  background: var(--soft); color: inherit; font: inherit; font-size: 15px; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.cp-msg:hover { box-shadow: inset 0 0 0 1px var(--primary); }
+.cp-sticker { font-size: 40px; line-height: 1.1; }
+.cp-reply { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.cp-reply input { min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--text); font-size: 14px; }
+.cp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
+.cp-foot .link-btn { font-size: 13px; }
+.notify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.notify-row .link-btn { margin-left: auto; font-size: 13px; }
+.notify-tip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--text); }
+.notify-opt { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.notify-opt p { margin: 4px 0 0; }
+.switch { flex: none; min-width: 84px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--soft); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.switch.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+@media (max-width: 820px) {
+  .chat-pop { top: calc(8px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-pop { animation: none; }
+}
+@media print { .chat-pop { display: none !important; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -685,6 +723,7 @@ body.chat-rail .shell {
 <div id="modal" class="modal" hidden><div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div></div>
 <aside id="miniChat" class="mini-chat" aria-label="Mini chat" hidden></aside>
 <section id="miniChatWin" class="mini-win" aria-label="Percakapan" hidden></section>
+<section id="chatPop" class="chat-pop" aria-live="polite" aria-label="Pesan baru" hidden></section>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden data-change="importFile">
 
@@ -695,7 +734,7 @@ body.chat-rail .shell {
 /* =========================================================
    KONSTANTA & DATABASE
    ========================================================= */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const UPDATE_BASE = 'https://sdel0ng.github.io/sehatku/';  // versi online resmi + version.json
 const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;               // cek otomatis tiap 6 jam selama aplikasi terbuka
 const VERSION_KEY = 'sehatku.appVersion';                 // versi terakhir yang dibuka di browser ini
@@ -5636,6 +5675,7 @@ function accountCardInner() {
     <p class="small">${status}</p>
     <div class="row wrap gap-s">
       <button type="button" class="btn small" data-action="cloudSync" ${cloud.status === 'syncing' ? 'disabled' : ''}>🔄 Sinkronkan sekarang</button>
+      <button type="button" class="btn small" data-action="notifySettings">🔔 Notifikasi chat</button>
       <button type="button" class="btn small" data-action="cloudSignOut">Keluar</button>
     </div>
     <p class="tiny muted">Catatan tersinkron otomatis setiap ada perubahan dan saat aplikasi dibuka. Masuk dengan akun yang sama di perangkat lain untuk melanjutkan progres.</p>
@@ -5644,7 +5684,7 @@ function accountCardInner() {
 function renderCloudUi() {
   renderCloudChip();
   const area = $('#socialArea');
-  if ((area && area.dataset.sig !== socialSig()) || $('#petSocial')) renderSocial();
+  if (area && area.dataset.sig !== socialSig()) renderSocial();
   else renderSocialBadges();
   const card = $('#accountCard');
   if (card) {
@@ -5832,6 +5872,8 @@ function socialStop() {
     }
   });
   closeChatListener();
+  hideChatPop();
+  chatPop.pending = null;
   ui.miniWith = null;
   ui.miniOpen = false;
   clearInterval(social.presenceTimer);
@@ -5855,6 +5897,265 @@ function socialNotify(makeText, go = notifyGo('Lihat', 'data-action="temanGo" da
     toast(makeText(), 'ok', `<button type="button" class="toast-btn" ${go.attrs}>${esc(go.label)}</button>`);
   }, 350);
 }
+
+/* ---------- Popup chat di aplikasi & notifikasi Windows/HP (v2.9) ---------- */
+const NOTIFY_KEY = 'sehatku.notify.v1';      // pilihan per perangkat: { popup, system, tipHidden }
+const NOTIFY_ICON = 'icon-192.png';
+const CHAT_POP_MS = 9000;                     // popup pesan hilang sendiri setelah 9 detik (kecuali sedang dipakai)
+const chatPop = { uid: '', pairId: '', timer: null, pending: null };
+let notifyAsked = false;                     // sudah minta izin tapi belum dijawab (prompt bisa tersembunyi)
+const openNotes = new Map();                  // notifikasi sistem yang masih tampil, per percakapan
+function notifyPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(NOTIFY_KEY) || '{}') || {};
+    return { popup: p.popup !== false, system: p.system === true, tipHidden: p.tipHidden === true };
+  } catch (e) {
+    return { popup: true, system: false, tipHidden: false };
+  }
+}
+function setNotifyPrefs(patch) {
+  try {
+    localStorage.setItem(NOTIFY_KEY, JSON.stringify({ ...notifyPrefs(), ...patch }));
+  } catch (e) {
+    /* penyimpanan penuh/diblokir → pilihan tidak diingat */
+  }
+}
+// Nama sistem untuk label: "Windows", "Mac", "HP" …
+function systemName() {
+  const ua = navigator.userAgent || '';
+  if (deviceKind() !== 'pc') return 'HP';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac';
+  return 'komputer';
+}
+// APK Android (WebView) belum punya notifikasi sistem → cukup popup di dalam aplikasi
+const systemNotifySupported = () => !androidApp && typeof window.Notification === 'function';
+const systemNotifyState = () => (systemNotifySupported() ? Notification.permission : 'unsupported');
+const systemNotifyOn = () => notifyPrefs().system && systemNotifyState() === 'granted';
+const appAway = () => document.visibilityState !== 'visible' || !document.hasFocus();
+
+async function swRegistration() {
+  try {
+    return navigator.serviceWorker && navigator.serviceWorker.controller ? (await navigator.serviceWorker.getRegistration()) || null : null;
+  } catch (e) {
+    return null;
+  }
+}
+async function showSystemNotification(title, body, tag, uid = '') {
+  if (systemNotifyState() !== 'granted') return false;
+  const options = { body, tag, renotify: true, icon: NOTIFY_ICON, badge: NOTIFY_ICON, data: { uid } };
+  // Versi online/terpasang: lewat service worker (wajib di Android, bisa diklik walau tab di belakang)
+  const reg = await swRegistration();
+  if (reg && reg.showNotification) {
+    try {
+      await reg.showNotification(title, options);
+      return true;
+    } catch (e) {
+      /* coba cara biasa di bawah */
+    }
+  }
+  try {
+    const note = new Notification(title, options);
+    note.onclick = () => {
+      note.close();
+      openChatFromNotify(uid);
+    };
+    note.onclose = () => {
+      if (openNotes.get(tag) === note) openNotes.delete(tag);
+    };
+    openNotes.set(tag, note);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+async function clearChatNotifications(pairId) {
+  const tag = 'chat-' + pairId;
+  const note = openNotes.get(tag);
+  if (note) note.close();
+  openNotes.delete(tag);
+  const reg = await swRegistration();
+  if (reg && reg.getNotifications) {
+    try {
+      (await reg.getNotifications({ tag })).forEach(n => n.close());
+    } catch (e) {
+      /* abaikan */
+    }
+  }
+}
+function openChatFromNotify(uid) {
+  try {
+    window.focus();
+  } catch (e) {
+    /* abaikan */
+  }
+  hideChatPop();
+  chatPop.pending = null;
+  if (uid && socialReady() && friendshipWith(uid)) quickChat(uid);
+  else if (socialReady() && ui.tab !== 'teman') setTab('teman');
+}
+// Kabar teman saat SehatKu diminimize / di aplikasi lain → notifikasi Windows/HP
+async function notifyAway(uid, makeText, tag) {
+  if (!systemNotifyOn() || !appAway()) return false;
+  if (uid && !social.profiles[uid]) await fetchProfiles([uid]);
+  if (!socialReady()) return false;
+  return showSystemNotification('SehatKu', makeText(), tag, uid);
+}
+// Pesan baru: notifikasi sistem kalau sedang tidak dilihat + popup di dalam aplikasi
+async function notifyMessage(f, uid) {
+  if (!social.profiles[uid]) await fetchProfiles([uid]);
+  if (!socialReady()) return;
+  const m = f.lastMsg || {};
+  const name = socialName(uid);
+  if (systemNotifyOn() && appAway()) {
+    const body = m.kind === 'sticker' ? `${m.text} (stiker)` : cutText(m.text, 180);
+    showSystemNotification(`💬 @${name}`, body, 'chat-' + f.id, uid);
+  }
+  if (document.visibilityState !== 'visible') {
+    chatPop.pending = { pairId: f.id, uid };     // muncul saat SehatKu dibuka lagi
+    return;
+  }
+  if (!showChatPop(f, uid)) {
+    toast(`💬 @${name}: ${m.text}`, 'ok', `<button type="button" class="toast-btn" data-action="chatQuick" data-uid="${esc(uid)}">Balas</button>`);
+  }
+}
+function chatPopHtml(f, uid) {
+  const p = social.profiles[uid] || {};
+  const name = esc(socialName(uid));
+  const m = f.lastMsg || {};
+  const text = m.kind === 'sticker' && CHAT_STICKERS.includes(m.text) ? `<span class="cp-sticker">${m.text}</span>` : esc(cutText(m.text, 240));
+  const ask = systemNotifySupported() && systemNotifyState() !== 'denied' && !systemNotifyOn();
+  return `
+    <div class="cp-head">
+      ${avatarHtml(p)}
+      <div class="cp-who"><b>@${name}</b><span>💬 Pesan baru · ${esc(clockText(f.lastAt || Date.now()))}</span></div>
+      <button type="button" class="x-btn" data-action="popClose" title="Tutup" aria-label="Tutup popup">×</button>
+    </div>
+    <button type="button" class="cp-msg" data-action="chatQuick" data-uid="${esc(uid)}" title="Buka chat">${text}</button>
+    <form class="cp-reply" data-form="popReply" data-uid="${esc(uid)}" novalidate>
+      <input name="text" maxlength="500" placeholder="Balas cepat…" autocomplete="off" enterkeyhint="send" aria-label="Balas @${name}">
+      <button class="btn small primary">Kirim</button>
+    </form>
+    <div class="cp-foot">
+      <button type="button" class="link-btn" data-action="chatQuick" data-uid="${esc(uid)}">Buka chat</button>
+      ${ask ? `<button type="button" class="link-btn" data-action="notifyEnable">🔔 Tampilkan juga di ${esc(systemName())}</button>` : ''}
+    </div>`;
+}
+function showChatPop(f, uid) {
+  const box = $('#chatPop');
+  if (!box || !notifyPrefs().popup) return false;
+  const active = !box.hidden && box.contains(document.activeElement);
+  // Sedang membalas teman lain di popup → jangan ditimpa (pesan baru tetap tampil sebagai toast)
+  if (active && chatPop.uid && chatPop.uid !== uid) return false;
+  const input = active ? box.querySelector('input[name="text"]') : null;
+  const draft = input ? input.value : '';
+  chatPop.uid = uid;
+  chatPop.pairId = f.id;
+  box.innerHTML = chatPopHtml(f, uid);
+  box.hidden = false;
+  if (input) {
+    const fresh = box.querySelector('input[name="text"]');
+    fresh.value = draft;
+    fresh.focus();
+  }
+  holdChatPop(active);
+  return true;
+}
+function holdChatPop(hold) {
+  clearTimeout(chatPop.timer);
+  if (!hold && chatPop.uid) chatPop.timer = setTimeout(hideChatPop, CHAT_POP_MS);
+}
+function hideChatPop() {
+  const box = $('#chatPop');
+  clearTimeout(chatPop.timer);
+  chatPop.uid = '';
+  chatPop.pairId = '';
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  box.innerHTML = '';
+}
+
+async function enableSystemNotify() {
+  const sys = systemName();
+  if (!systemNotifySupported()) {
+    toast(androidApp ? 'Aplikasi Android ini belum bisa menampilkan notifikasi sistem — pesan tetap muncul sebagai popup di dalam aplikasi.' : 'Browser ini belum mendukung notifikasi.', 'error');
+    return false;
+  }
+  let perm = Notification.permission;
+  if (perm === 'default') {
+    try {
+      perm = (await Notification.requestPermission()) || Notification.permission;
+    } catch (e) {
+      perm = Notification.permission;
+    }
+  }
+  if (perm !== 'granted') {
+    notifyAsked = true;
+    setNotifyPrefs({ system: false });
+    refreshNotifyUi();
+    toast(perm === 'denied' ? 'Notifikasi diblokir browser — lihat cara mengizinkannya di 🔔 Notifikasi chat.' : 'Notifikasi belum diizinkan.', 'error');
+    return false;
+  }
+  setNotifyPrefs({ system: true, tipHidden: true });
+  refreshNotifyUi();
+  showSystemNotification('SehatKu', `Notifikasi chat aktif ✓ Pesan baru akan muncul di ${sys} walau SehatKu sedang diminimize.`, 'sehatku-test');
+  toast(`Notifikasi ${sys} aktif ✓`);
+  return true;
+}
+function notifyRowInner() {
+  const prefs = notifyPrefs();
+  const sys = esc(systemName());
+  const state = systemNotifyState();
+  const on = systemNotifyOn();
+  if (!on && state !== 'unsupported' && state !== 'denied' && !prefs.tipHidden) {
+    return `<div class="notify-tip"><span>🔔 <b>Baru:</b> pesan teman bisa muncul sebagai notifikasi ${sys} walau SehatKu diminimize.</span>
+      <span class="row gap-s"><button type="button" class="btn small primary" data-action="notifyEnable">Aktifkan</button><button type="button" class="btn small" data-action="notifyTipHide">Nanti</button></span></div>`;
+  }
+  const label = state === 'unsupported' ? 'tidak tersedia' : on ? 'aktif' : state === 'denied' ? 'diblokir' : 'mati';
+  return `<span>🔔 Popup chat <b>${prefs.popup ? 'aktif' : 'mati'}</b> · Notifikasi ${sys} <b>${label}</b></span>
+    <button type="button" class="link-btn" data-action="notifySettings">Atur</button>`;
+}
+function notifySettingsHtml() {
+  const prefs = notifyPrefs();
+  const state = systemNotifyState();
+  const sys = esc(systemName());
+  const on = systemNotifyOn();
+  let sysText;
+  if (state === 'unsupported') {
+    sysText = androidApp
+      ? 'Aplikasi Android ini belum bisa menampilkan notifikasi sistem. Pesan tetap muncul sebagai popup selama aplikasi terbuka.'
+      : 'Browser ini belum mendukung notifikasi sistem.';
+  } else if (state === 'denied') {
+    sysText = 'Diblokir oleh browser. Buka izin situs (ikon 🔒 di samping alamat web, atau menu ⋯ → Izin aplikasi), ubah <b>Notifikasi</b> jadi <b>Izinkan</b>, lalu muat ulang SehatKu.';
+  } else if (on) {
+    sysText = `✅ Aktif — pesan baru muncul sebagai notifikasi ${sys} saat SehatKu diminimize atau kamu sedang membuka aplikasi lain.`;
+  } else if (notifyAsked) {
+    sysText = 'Belum diizinkan. Kalau pertanyaan izin tidak muncul, buka menu ⋯ (atau ikon 🔒 di samping alamat web) → Izin situs → <b>Notifikasi</b> → <b>Izinkan</b>, lalu tekan Aktifkan lagi.';
+  } else {
+    sysText = `Pesan baru tetap muncul di ${sys} walau SehatKu diminimize atau tertutup jendela lain.`;
+  }
+  const sysButton = state === 'unsupported' || state === 'denied' ? ''
+    : `<button type="button" class="switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-action="notifySystem">${on ? 'Aktif' : 'Aktifkan'}</button>`;
+  return `
+    ${modalHead('🔔 Notifikasi chat', 'Cara SehatKu memberi tahu pesan baru dari teman.')}
+    <div class="notify-opt">
+      <div><b>💬 Popup di aplikasi</b><p class="tiny muted">Kartu pesan muncul di pojok layar dan bisa langsung dibalas tanpa membuka chat.</p></div>
+      <button type="button" class="switch${prefs.popup ? ' on' : ''}" role="switch" aria-checked="${prefs.popup}" data-action="notifyPopup">${prefs.popup ? 'Aktif' : 'Mati'}</button>
+    </div>
+    <div class="notify-opt">
+      <div><b>🔔 Notifikasi ${sys}</b><p class="tiny muted">${sysText}</p></div>
+      ${sysButton}
+    </div>
+    ${on ? '<div class="mt-s"><button type="button" class="btn small" data-action="notifyTest">Kirim notifikasi uji</button></div>' : ''}
+    <p class="tiny muted mt">Notifikasi muncul selama SehatKu masih terbuka (boleh diminimize atau di tab lain). Kalau SehatKu ditutup total, pesan baru terlihat saat aplikasi dibuka lagi.${systemName() === 'Windows' ? ' Tidak muncul? Cek Pengaturan Windows → Sistem → Notifikasi → Microsoft Edge.' : ''}</p>
+    <div class="modal-actions"><button type="button" class="btn primary" data-action="closeModal">Selesai</button></div>`;
+}
+const openNotifySettings = () => openModal(notifySettingsHtml(), { type: 'notify' });
+function refreshNotifyUi() {
+  if (modalCtx && modalCtx.type === 'notify') $('#modalCard').innerHTML = notifySettingsHtml();
+  const row = $('#notifyRow');
+  if (row) row.innerHTML = notifyRowInner();
+}
 function onFriendships(uid, list) {
   if (social.uid !== uid) return;
   const before = social.friendships;
@@ -5876,12 +6177,15 @@ function onFriendships(uid, list) {
       const old = before.find(x => x.id === f.id);
       const other = otherOf(f);
       const chatGo = notifyGo('Balas', `data-action="chatQuick" data-uid="${esc(other)}"`);
-      if (f.status === 'pending' && f.to === uid && !old) socialNotify(() => `👋 @${socialName(other)} ingin berteman denganmu!`);
+      if (f.status === 'pending' && f.to === uid && !old) {
+        socialNotify(() => `👋 @${socialName(other)} ingin berteman denganmu!`);
+        notifyAway(other, () => `👋 @${socialName(other)} ingin berteman denganmu!`, 'req-' + f.id);
+      }
       if (f.status === 'accepted' && old && old.status === 'pending' && f.from === uid) {
         socialNotify(() => `🎉 @${socialName(other)} menerima pertemananmu!`, notifyGo('Chat', chatGo.attrs));
       }
       if (f.status === 'accepted' && f.lastMsg && f.lastMsg.from !== uid && f.lastAt > ((old && old.lastAt) || 0) && !chatOpenWith(f)) {
-        socialNotify(() => `💬 @${socialName(other)}: ${f.lastMsg.text}`, chatGo);
+        notifyMessage(f, other);
       }
     }
   }
@@ -6082,6 +6386,7 @@ function socialHeadInner() {
         <div class="tiny muted">🔥 ${stats.curLogStreak} hari mencatat · ${acceptedFriends().length} teman · ${me.listed === false ? '🙈 tidak tampil di Ruang publik' : '🌏 tampil di Ruang publik'}</div></div>
       <button type="button" class="btn small" data-action="usernameEdit">✏️ Ubah</button>
     </div>
+    <div class="notify-row" id="notifyRow">${notifyRowInner()}</div>
     ${social.error ? `<p class="tiny warn-text">${esc(social.error)}</p>` : ''}`;
 }
 function personRowHtml(uid, actions, extraClass = '', sub = '', attrs = '') {
@@ -6201,7 +6506,7 @@ function publikPaneHtml() {
     </div>
     <div class="card">
       <div class="dir-head"><h3>🌏 Ruang publik</h3><button type="button" class="btn small" data-action="dirRefresh" title="Muat ulang" aria-label="Muat ulang daftar pengguna">🔄</button></div>
-      <p class="tiny muted">Semua pengguna SehatKu yang tampil di Ruang publik, yang terakhir aktif paling atas. Ketuk ➕ Tambah untuk berteman, atau ketuk namanya untuk mengintip rumahnya.</p>
+      <p class="tiny muted">Semua pengguna SehatKu yang tampil di Ruang publik, yang terakhir aktif paling atas. Ketuk ➕ Tambah untuk berteman.</p>
       <div id="dirList">${dirListInner()}</div>
     </div>`;
 }
@@ -6366,6 +6671,9 @@ function closeChatListener() {
 // Satu percakapan aktif (dipakai halaman Teman maupun mini chat)
 function watchChat(f, uid) {
   const api = socialApi();
+  if (chatPop.uid === uid) hideChatPop();
+  if (chatPop.pending && chatPop.pending.uid === uid) chatPop.pending = null;
+  clearChatNotifications(f.id);
   if (social.chat && social.chat.pairId === f.id) return social.chat;
   closeChatListener();
   const chat = { pairId: f.id, uid, messages: [], unsub: null, readAt: 0, scrolled: false, loaded: false, error: '' };
@@ -6455,6 +6763,7 @@ function miniPanelHtml(mode) {
     <div class="mc-head">
       <b>💬 Chat</b>${unread ? `<span class="seg-count">${unread > 9 ? '9+' : unread}</span>` : ''}
       <span class="mc-tools">
+        <button type="button" class="x-btn" data-action="notifySettings" title="Notifikasi chat" aria-label="Atur notifikasi chat">🔔</button>
         <button type="button" class="x-btn" data-action="temanGo" data-seg="chat" title="Buka halaman Teman" aria-label="Buka halaman Teman">⤢</button>
         ${dockBtn}
       </span>
@@ -6816,6 +7125,30 @@ const actions = {
   chatOpen: el => openChat(el.dataset.uid),
   chatClose: () => closeChat(),
   chatQuick: el => quickChat(el.dataset.uid),
+  popClose: () => hideChatPop(),
+  notifySettings: () => openNotifySettings(),
+  notifyEnable: () => enableSystemNotify(),
+  notifyTipHide: () => {
+    setNotifyPrefs({ tipHidden: true });
+    refreshNotifyUi();
+  },
+  notifyPopup: () => {
+    const popup = !notifyPrefs().popup;
+    setNotifyPrefs({ popup });
+    if (!popup) hideChatPop();
+    refreshNotifyUi();
+    toast(popup ? 'Popup chat aktif ✓' : 'Popup chat dimatikan — pesan baru tampil sebagai notifikasi kecil');
+  },
+  notifySystem: () => {
+    if (!systemNotifyOn()) return enableSystemNotify();
+    setNotifyPrefs({ system: false });
+    refreshNotifyUi();
+    toast(`Notifikasi ${systemName()} dimatikan`);
+  },
+  notifyTest: async () => {
+    const ok = await showSystemNotification('💬 @teman', 'Contoh pesan: Sudah makan siang? 😄', 'sehatku-test');
+    if (!ok) toast('Notifikasi uji gagal ditampilkan.', 'error');
+  },
   miniOpen: el => openMiniChat(el.dataset.uid),
   miniClose: () => closeMiniChat(),
   miniToggle: () => {
@@ -7062,6 +7395,20 @@ const forms = {
     input.value = '';
     input.focus();
   },
+  // Balas cepat dari popup pesan, tanpa membuka chat
+  popReply: form => {
+    const uid = form.dataset.uid;
+    const input = form.querySelector('input[name="text"]');
+    const text = cutText(input ? input.value : '', 500);
+    const f = friendshipWith(uid);
+    const api = socialApi();
+    if (!text || !f || f.status !== 'accepted' || !api) return;
+    hideChatPop();
+    api.sendMessage(f.id, social.uid, { text, kind: 'text' })
+      .then(() => api.markRead(f.id, social.uid).catch(() => {}))
+      .catch(err => toast(socialErrorText(err, 'Pesan gagal terkirim — kalian masih berteman?'), 'error'));
+    toast(`Terkirim ke @${socialName(uid)} ✓`);
+  },
   emailAuth: async form => {
     const fd = new FormData(form);
     const email = String(fd.get('email') || '').trim();
@@ -7306,6 +7653,34 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && t.matches('input[data-change]')) t.blur();
 });
 window.addEventListener('resize', () => renderMiniChat());
+// Popup chat: tidak menghilang selama disentuh / sedang mengetik balasan
+const chatPopBox = $('#chatPop');
+if (chatPopBox) {
+  chatPopBox.addEventListener('mouseenter', () => holdChatPop(true));
+  chatPopBox.addEventListener('mouseleave', () => holdChatPop(chatPopBox.contains(document.activeElement)));
+  chatPopBox.addEventListener('focusin', () => holdChatPop(true));
+  chatPopBox.addEventListener('focusout', e => {
+    if (!chatPopBox.contains(e.relatedTarget)) holdChatPop(chatPopBox.matches(':hover'));
+  });
+  chatPopBox.addEventListener('keydown', e => {
+    if (e.key === 'Escape') hideChatPop();
+  });
+}
+// Pesan yang datang saat SehatKu tidak terlihat → popup-nya muncul begitu dibuka lagi
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !chatPop.pending) return;
+  const { pairId, uid } = chatPop.pending;
+  chatPop.pending = null;
+  const f = social.friendships.find(x => x.id === pairId);
+  if (f && isUnread(f)) showChatPop(f, uid);
+});
+// Notifikasi diklik (versi online/terpasang, lewat service worker) → buka chat-nya
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.type === 'sehatku-open-chat') openChatFromNotify(String(d.uid || ''));
+  });
+}
 // Klik di luar daftar chat melayang → tutup daftarnya
 document.addEventListener('click', e => {
   if (ui.miniOpen && !e.target.closest('#miniChat')) {

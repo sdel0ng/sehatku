@@ -75,3 +75,19 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+
+// Klik notifikasi chat → fokuskan jendela SehatKu (atau buka baru) lalu buka chat-nya
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const uid = (event.notification.data && event.notification.data.uid) || '';
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const client = windows.find(c => c.url.startsWith(self.registration.scope));
+    if (client) {
+      await client.focus().catch(() => null);
+      client.postMessage({ type: 'sehatku-open-chat', uid });
+      return;
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(APP_PAGE + '#teman');
+  })());
+});
