@@ -1,10 +1,10 @@
 {
-  "version": "2.7",
+  "version": "2.8",
   "date": "2026-12-07",
   "apk": 1,
   "notes": [
-    "🎯 SehatKu sekarang fokus menghitung kalori: pet, game, level & lencana dihapus",
-    "📊 Statistik baru: konsistensi mencatat (streak, rekor & kalender 12 minggu)",
-    "🎨 Semua tema warna bebas dipilih di Profil — catatan & akunmu tetap utuh"
+    "🛒 Menu makanan jadi 1.131: +193 menu, termasuk snack & minuman supermarket",
+    "🍿 Kategori baru: Snack supermarket & Minuman kemasan (Chitato, Teh Botol …)",
+    "🍜 Indomie, Mie Sedaap, nugget, roti & es krim kemasan — nilai sesuai label kemasan"
   ]
 }

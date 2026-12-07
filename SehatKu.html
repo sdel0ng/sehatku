@@ -695,7 +695,7 @@ body.chat-rail .shell {
 /* =========================================================
    KONSTANTA & DATABASE
    ========================================================= */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 const UPDATE_BASE = 'https://sdel0ng.github.io/sehatku/';  // versi online resmi + version.json
 const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;               // cek otomatis tiap 6 jam selama aplikasi terbuka
 const VERSION_KEY = 'sehatku.appVersion';                 // versi terakhir yang dibuka di browser ini
@@ -788,7 +788,9 @@ const FOOD_CATEGORIES = [
   ['sayur', 'Sayur'],
   ['buah', 'Buah'],
   ['minuman', 'Minuman'],
+  ['minkemasan', 'Minuman kemasan'],
   ['camilan', 'Camilan'],
+  ['snack', 'Snack supermarket'],
   ['jajan', 'Kue & jajan pasar'],
   ['jadi', 'Makanan jadi'],
   ['daerah', 'Masakan daerah'],
@@ -1761,6 +1763,205 @@ const FOOD_RAW = [
   ['Dressing (thousand island / wijen)', '2 sdm (±30 g)', 120, 0.3, 5, 11, 'lain'],
   ['Kecap asin', '1 sdm (±18 g)', 10, 1.5, 1, 0, 'lain'],
   ['Petis', '1 sdm (±20 g)', 40, 2, 8, 0, 'lain'],
+  // v2.8: snack & minuman supermarket/minimarket + menu rumahan tambahan.
+  // Produk bermerek mengikuti label Informasi Nilai Gizi (per sajian/bungkus); menu rumahan = perkiraan.
+  // Snack supermarket (nilai dari label kemasan per sajian/bungkus)
+  ['Chitato (sapi panggang / ayam bumbu / keju)', '1 bungkus (68 g)', 375, 5, 39, 22, 'snack'],
+  ['Chitato Lite (rumput laut / sapi panggang)', '1 bungkus (68 g)', 375, 3.5, 37, 24, 'snack'],
+  ['Lay\'s (rumput laut / ayam bawang)', '1 bungkus (68 g)', 375, 3.5, 34, 24, 'snack'],
+  ['Qtela keripik singkong (original / balado)', '1 bungkus (55 g)', 280, 1, 36, 16, 'snack'],
+  ['Qtela keripik tempe', '1 bungkus (55 g)', 300, 11, 22, 19, 'snack'],
+  ['Japota (honey butter)', '1 bungkus (68 g)', 315, 2.5, 49, 12, 'snack'],
+  ['Potabee (BBQ / rumput laut)', '1 bungkus (68 g)', 385, 2.5, 36, 25, 'snack'],
+  ['Pringles original', '1 kaleng kecil (42 g)', 235, 1.7, 25, 13.5, 'snack'],
+  ['Piattos', '1 bungkus (68 g)', 365, 4.5, 45, 18, 'snack'],
+  ['Taro Net (rumput laut / BBQ)', '1 bungkus (62 g)', 280, 3, 43, 9.5, 'snack'],
+  ['Cheetos (jagung bakar / keju)', '1 porsi (±30 g)', 180, 3, 18, 10.5, 'snack'],
+  ['Chiki Balls (keju / ayam)', '1 bungkus (50 g)', 250, 5, 35, 12.5, 'snack'],
+  ['Jetz (cokelat / sweet chili)', '1 bungkus (40 g)', 200, 2, 28, 9, 'snack'],
+  ['Doritos (nacho / jagung bakar)', '1 genggam (±20 g)', 100, 1, 12, 5, 'snack'],
+  ['Kusuka keripik singkong', '1 genggam (±20 g)', 100, 0.3, 14, 5, 'snack'],
+  ['Happy Tos tortilla chips', '1 porsi (28 g)', 140, 2, 18, 7, 'snack'],
+  ['Twistko snack jagung', '1 bungkus kecil (±10 g)', 50, 1, 7, 2.5, 'snack'],
+  ['Oishi Pillows (isi cokelat)', '1 porsi (30 g)', 140, 2, 21, 5, 'snack'],
+  ['Mie Gemez Enaak (mie kering)', '1 bungkus (±20 g)', 100, 2, 13, 4, 'snack'],
+  ['Momogi stik jagung', '1 batang (±10 g)', 50, 1, 6, 3, 'snack'],
+  ['Garuda Pilus', '1 porsi (20 g)', 100, 0.5, 14, 5, 'snack'],
+  ['Garuda Rosta (kacang panggang)', '1 porsi (25 g)', 130, 4, 13, 7, 'snack'],
+  ['Kacang kulit Garuda (isi kacang)', '25 g isi (±1 genggam)', 150, 7, 5, 11.5, 'snack'],
+  ['Kacang Sukro Dua Kelinci', '1 porsi (25 g)', 130, 2, 16, 6, 'snack'],
+  ['Mr. P kacang panggang', '1 porsi (25 g)', 150, 8, 4, 12, 'snack'],
+  ['Rumput laut renyah (Tao Kae Noi / Gim Bori)', '1 bungkus kecil (±5 g)', 25, 1, 2, 1.5, 'snack'],
+  ['Roma Kelapa (biskuit kelapa)', '4 keping (±23 g)', 110, 2, 16, 4.5, 'snack'],
+  ['Roma Malkist crackers', '1 sajian (27 g)', 120, 2, 20, 4, 'snack'],
+  ['Roma Sari Gandum (sandwich)', '1 sajian (29 g)', 140, 2, 19, 6, 'snack'],
+  ['Biskuat (original / cokelat)', '1 sajian (±23 g)', 100, 1, 17, 2.5, 'snack'],
+  ['Good Time cookies chocochips', '1 sajian (30 g)', 140, 2, 21, 6, 'snack'],
+  ['Khong Guan biskuit kaleng (assorted)', '1 sajian (40 g)', 175, 2, 24, 7.5, 'snack'],
+  ['Monde Butter Cookies', '1 sajian (30 g)', 150, 2, 20, 7, 'snack'],
+  ['Nissin Crackers', '1 sajian (30 g)', 150, 2, 21, 6, 'snack'],
+  ['Nissin Lemonia (biskuit krim lemon)', '1 sajian (20 g)', 100, 1, 13, 5, 'snack'],
+  ['Hatari Malkist', '1 sajian (16 g)', 70, 1, 12, 2.5, 'snack'],
+  ['Better (biskuit sandwich cokelat)', '1 sajian (20 g)', 100, 1, 13, 5, 'snack'],
+  ['Slai O\'Lai (stroberi / nanas)', '1 sajian (24 g)', 110, 1, 18, 3, 'snack'],
+  ['Hello Panda (isi cokelat)', '1 sajian (25 g)', 130, 2, 17, 6, 'snack'],
+  ['Lotus Biscoff', '2 keping (±16 g)', 75, 0.8, 11.5, 3, 'snack'],
+  ['Tim Tam original', '1 keping (18 g)', 95, 1, 12, 5, 'snack'],
+  ['Gery Saluut Malkist (cokelat / kelapa)', '1 sajian (22 g)', 110, 1.5, 15, 5, 'snack'],
+  ['Nextar (brownies / nanas)', '1 bungkus (42 g)', 170, 2, 26, 6.5, 'snack'],
+  ['Tango wafer (cokelat / vanila)', '1 sajian (19 g)', 90, 1, 14, 3.5, 'snack'],
+  ['Richeese Nabati wafer keju', '1 sajian (15 g)', 70, 1, 11, 2.5, 'snack'],
+  ['Chocolatos wafer roll cokelat', '1 sajian (20 g)', 100, 1, 14, 4, 'snack'],
+  ['Beng-Beng', '1 batang (20 g)', 100, 1, 13, 5, 'snack'],
+  ['Beng-Beng Share It (mini)', '1 batang mini (9,5 g)', 50, 1, 6, 2, 'snack'],
+  ['Delfi Top wafer cokelat', '1 batang (16 g)', 80, 1, 11, 4, 'snack'],
+  ['SilverQueen cokelat almond', '1 batang (62 g)', 340, 6, 31, 21.5, 'snack'],
+  ['SilverQueen Chunky Bar', '1 batang (30 g)', 170, 3, 15, 11, 'snack'],
+  ['Cadbury Dairy Milk', '1 batang (62 g)', 330, 4, 37, 18.5, 'snack'],
+  ['Toblerone', '1 sajian (25 g, ±3 segitiga)', 130, 1.4, 15, 7, 'snack'],
+  ['KitKat 4 jari', '1 bungkus (35 g)', 180, 2, 21, 10, 'snack'],
+  ['KitKat Chunky', '1 batang (38 g)', 200, 3, 23, 11, 'snack'],
+  ['Kinder Joy', '1 butir (20 g)', 110, 2, 11, 6, 'snack'],
+  ['Kinder Bueno', '1 bungkus isi 2 (43 g)', 235, 4, 19.5, 15.5, 'snack'],
+  ['Snickers', '1 batang (51 g)', 245, 4.5, 30, 12, 'snack'],
+  ['Delfi Cha Cha (cokelat warna-warni)', '1 bungkus kecil (±20 g)', 100, 1, 14, 4, 'snack'],
+  ['Choki-Choki (cokelat pasta)', '1 stik (±10 g)', 50, 1, 6, 3, 'snack'],
+  ['Pocky (cokelat / stroberi)', '1 kotak (±44 g)', 220, 4, 32, 8, 'snack'],
+  ['Milo Nuggets', '1 sajian (15 g)', 70, 1, 9, 3.5, 'snack'],
+  ['Fitbar (cereal bar)', '1 batang (20 g)', 90, 2, 14, 3.5, 'snack'],
+  ['Soyjoy', '1 batang (30 g)', 150, 5, 12, 9, 'snack'],
+  ['Yupi permen jeli', '1 sajian (15 g)', 50, 1, 12, 0, 'snack'],
+  ['Permen Kopiko', '2 butir (±9 g)', 40, 0, 8, 1, 'snack'],
+  ['Mentos', '1 roll (37 g)', 145, 0, 34, 0.7, 'snack'],
+  ['Milkita permen susu', '2–3 butir (±9 g)', 40, 0.5, 8, 0.5, 'snack'],
+  ['Chupa Chups lollipop', '1 buah (12 g)', 47, 0, 11.5, 0, 'snack'],
+  ['Jeli cup mini (Inaco)', '3 cup mini (±45 g)', 45, 0, 11, 0, 'snack'],
+  // Minuman kemasan (label kemasan)
+  ['Teh Botol Sosro (kotak)', '1 kotak (250 ml)', 75, 0, 19, 0, 'minkemasan'],
+  ['Teh Botol Sosro Less Sugar (kotak)', '1 kotak (250 ml)', 50, 0, 12, 0, 'minkemasan'],
+  ['Teh Botol Sosro (botol plastik)', '1 botol (450 ml)', 140, 0, 34, 0, 'minkemasan'],
+  ['Teh Pucuk Harum', '1 botol (350 ml)', 70, 0, 18, 0, 'minkemasan'],
+  ['Fruit Tea (Sosro)', '1 botol (350 ml)', 125, 0, 33, 0, 'minkemasan'],
+  ['Frestea (teh melati)', '1 botol (500 ml)', 120, 0, 32, 0, 'minkemasan'],
+  ['Teh Kotak (jasmine)', '1 kotak (300 ml)', 150, 0, 39, 0, 'minkemasan'],
+  ['Teh Gelas (botol)', '1 botol (350 ml)', 80, 0, 19, 0, 'minkemasan'],
+  ['Nu Green Tea madu', '1 botol (450 ml)', 180, 0, 43, 0, 'minkemasan'],
+  ['Ichi Ocha (teh hijau tanpa gula)', '1 botol (350 ml)', 0, 0, 0, 0, 'minkemasan'],
+  ['Pocari Sweat', '1 botol (350 ml)', 85, 0, 21, 0, 'minkemasan'],
+  ['Mizone', '1 botol (500 ml)', 90, 0, 22, 0, 'minkemasan'],
+  ['Hydro Coco (air kelapa)', '1 kotak (250 ml)', 60, 0, 15, 0, 'minkemasan'],
+  ['Ultra Milk full cream', '1 kotak (250 ml)', 150, 8, 12, 8, 'minkemasan'],
+  ['Ultra Milk cokelat', '1 kotak (250 ml)', 200, 8, 30, 5, 'minkemasan'],
+  ['Ultra Milk kotak kecil (cokelat / stroberi)', '1 kotak (125 ml)', 100, 4, 14, 3, 'minkemasan'],
+  ['Frisian Flag UHT cokelat', '1 kotak (225 ml)', 160, 6, 20, 6, 'minkemasan'],
+  ['Milku susu UHT (stroberi / cokelat)', '1 kotak (200 ml)', 150, 6, 22, 4, 'minkemasan'],
+  ['Ultra Sari Kacang Ijo', '1 kotak (150 ml)', 80, 1, 20, 0, 'minkemasan'],
+  ['Cimory Yogurt Drink', '1 botol (240 ml)', 200, 4, 37, 3.5, 'minkemasan'],
+  ['Good Day kopi (botol / kaleng)', '1 botol (250 ml)', 160, 1, 30, 4, 'minkemasan'],
+  ['Kopiko 78°C (coffee latte)', '1 botol (240 ml)', 140, 3, 27, 2.5, 'minkemasan'],
+  ['Nescafé kopi susu kaleng', '1 kaleng (240 ml)', 130, 3, 22, 3, 'minkemasan'],
+  ['Golda Coffee (dolce latte)', '1 botol (200 ml)', 120, 2, 22, 2.5, 'minkemasan'],
+  ['Kopi Kenangan Mantancino (botol)', '1 botol (220 ml)', 150, 3, 28, 3, 'minkemasan'],
+  ['Coca-Cola', '1 kaleng (250 ml)', 100, 0, 27, 0, 'minkemasan'],
+  ['Fanta (stroberi / jeruk)', '1 botol (390 ml)', 60, 0, 16, 0, 'minkemasan'],
+  ['Floridina jeruk (dengan bulir)', '1 botol (350 ml)', 160, 0, 42, 0, 'minkemasan'],
+  ['Buavita (jeruk / jambu)', '1 kotak (250 ml)', 125, 0.5, 31, 0, 'minkemasan'],
+  ['Minute Maid Pulpy Orange', '1 botol (300 ml)', 130, 0, 34, 0, 'minkemasan'],
+  ['Ale-Ale (jeruk / anggur)', '1 gelas plastik (200 ml)', 70, 0, 17, 0, 'minkemasan'],
+  ['Mogu Mogu (nata de coco)', '1 botol (320 ml)', 170, 0, 43, 0, 'minkemasan'],
+  ['NutriSari (1 sachet diseduh)', '1 gelas (sachet 11 g)', 45, 0, 11, 0, 'minkemasan'],
+  ['Pop Ice (1 sachet diblender)', '1 gelas (sachet 23 g)', 100, 1, 22, 1, 'minkemasan'],
+  ['Extra Joss (tanpa gula)', '1 gelas (sachet 4 g)', 5, 0, 1, 0, 'minkemasan'],
+  ['Es Extra Joss susu (pakai SKM)', '1 gelas (±250 ml)', 135, 3, 22, 3.5, 'minkemasan'],
+  ['Kratingdaeng', '1 botol (150 ml)', 110, 1.5, 25, 0, 'minkemasan'],
+  ['Adem Sari Chingku', '1 botol (350 ml)', 110, 0, 29, 0, 'minkemasan'],
+  ['You C1000 (vitamin C)', '1 botol (140 ml)', 80, 0, 20, 0, 'minkemasan'],
+  ['Luwak White Koffie (sachet)', '1 sachet (20 g)', 90, 1, 17, 1.5, 'minkemasan'],
+  ['Good Day Mocacinno (sachet)', '1 sachet (20 g)', 90, 1, 16, 2, 'minkemasan'],
+  ['Kapal Api kopi + gula (sachet)', '1 sachet (23 g)', 90, 1, 21, 0.5, 'minkemasan'],
+  ['ABC Kopi Susu (sachet)', '1 sachet (30 g)', 130, 1, 26, 2, 'minkemasan'],
+  ['Torabika Cappuccino (sachet)', '1 sachet (25 g)', 110, 1, 21, 2.5, 'minkemasan'],
+  ['TOP Coffee gula aren (sachet)', '1 sachet (22 g)', 100, 1, 18, 2.5, 'minkemasan'],
+  ['Beng-Beng Drink (sachet)', '1 sachet (27 g)', 120, 1, 22, 2.5, 'minkemasan'],
+  // Mie instan, frozen food, roti, sereal & es krim kemasan (label kemasan)
+  ['Indomie Mi Goreng', '1 bungkus (85 g)', 400, 8, 52, 18, 'kemasan'],
+  ['Indomie kuah ayam bawang', '1 bungkus (69 g)', 310, 6, 43, 13, 'kemasan'],
+  ['Indomie kuah soto mie', '1 bungkus (70 g)', 320, 7, 44, 13, 'kemasan'],
+  ['Indomie kari ayam', '1 bungkus (72 g)', 320, 7, 46, 12, 'kemasan'],
+  ['Indomie goreng rendang', '1 bungkus (91 g)', 440, 8, 57, 20, 'kemasan'],
+  ['Mie Sedaap goreng', '1 bungkus (90 g)', 430, 9, 57, 19, 'kemasan'],
+  ['Mie Sedaap kuah soto', '1 bungkus (75 g)', 340, 9, 46, 14, 'kemasan'],
+  ['Mie Sedaap Korean Spicy Chicken', '1 bungkus (87 g)', 390, 8, 58, 14, 'kemasan'],
+  ['Sarimi Isi 2 goreng', '1 bungkus (115 g)', 510, 13, 70, 20, 'kemasan'],
+  ['Pop Mie (ayam)', '1 cup (75 g)', 330, 7, 45, 13, 'kemasan'],
+  ['Lemonilo mie goreng', '1 bungkus (77 g)', 300, 8, 53, 6, 'kemasan'],
+  ['Samyang Buldak (hot chicken ramen)', '1 bungkus (140 g)', 560, 14, 86, 18, 'kemasan'],
+  ['So Good chicken nugget', '5 potong (±100 g)', 220, 13, 18, 11, 'kemasan'],
+  ['Fiesta chicken nugget', '5 potong (±100 g)', 260, 14, 13, 17, 'kemasan'],
+  ['Kanzler Singles (sosis)', '1 batang (65 g)', 120, 10, 4, 7, 'kemasan'],
+  ['Sari Roti sandwich (cokelat / keju / srikaya)', '1 bungkus (42 g)', 120, 3, 21, 3, 'kemasan'],
+  ['Aoka roti panggang (cokelat / keju)', '1 bungkus (60 g)', 210, 4, 27, 9, 'kemasan'],
+  ['Koko Krunch (tanpa susu)', '1 mangkuk (30 g)', 115, 2.4, 23, 1.3, 'kemasan'],
+  ['Wall\'s Paddle Pop', '1 stik (±50 ml)', 70, 0.5, 11, 2.5, 'kemasan'],
+  ['Wall\'s Magnum classic', '1 stik (80 ml)', 230, 3, 23, 14, 'kemasan'],
+  ['Wall\'s Cornetto', '1 cone (±120 ml)', 260, 3, 34, 12, 'kemasan'],
+  ['Aice Mochi', '1 buah (30 g)', 70, 1, 15, 1, 'kemasan'],
+  ['Aice Sweet Corn', '1 stik (52 g)', 100, 1, 14, 4.5, 'kemasan'],
+  ['Aice Chocolate Crispy', '1 stik (60 ml)', 110, 1, 9, 8, 'kemasan'],
+  ['Campina Hula Hula', '1 stik (45 ml)', 110, 1, 15, 6, 'kemasan'],
+  // Menu rumahan, warung, jus & buah tambahan (perkiraan)
+  ['Es soda gembira (soda + SKM + sirup)', '1 gelas (±300 ml)', 230, 2.5, 48, 2.5, 'minuman'],
+  ['Es jeruk nipis (pakai gula)', '1 gelas (±250 ml)', 90, 0.2, 23, 0, 'minuman'],
+  ['Teh telur (Padang)', '1 gelas (±250 ml)', 210, 7, 26, 9, 'minuman'],
+  ['Wedang secang (pakai gula)', '1 gelas (±250 ml)', 70, 0, 17, 0, 'minuman'],
+  ['Jamu temulawak (pakai gula)', '1 botol (±250 ml)', 90, 0.3, 22, 0.1, 'minuman'],
+  ['Jamu sinom', '1 botol (±250 ml)', 100, 0.2, 25, 0, 'minuman'],
+  ['Bir pletok (tanpa alkohol)', '1 botol (±250 ml)', 90, 0.3, 22, 0.2, 'minuman'],
+  ['Teh rosella (tanpa gula)', '1 gelas (±250 ml)', 5, 0, 1, 0, 'minuman'],
+  ['Jus apel (pakai gula)', '1 gelas (±250 ml)', 150, 0.4, 37, 0.3, 'minuman'],
+  ['Jus melon (pakai gula)', '1 gelas (±250 ml)', 110, 1, 26, 0.3, 'minuman'],
+  ['Jus nanas (pakai gula)', '1 gelas (±250 ml)', 130, 0.8, 32, 0.3, 'minuman'],
+  ['Jus pepaya (pakai gula)', '1 gelas (±250 ml)', 120, 1, 29, 0.4, 'minuman'],
+  ['Jus alpukat (tanpa SKM, sedikit gula)', '1 gelas (±250 ml)', 220, 3, 18, 16, 'minuman'],
+  ['Lemon madu hangat', '1 gelas (±250 ml)', 70, 0.1, 18, 0, 'minuman'],
+  ['Lemon tea / lemonade (Mixue)', '1 gelas reguler', 160, 0, 40, 0, 'kafe'],
+  ['Indomie rebus + telur (warkop)', '1 porsi', 385, 12, 43, 18, 'kafe'],
+  ['Es krim cone (Mixue)', '1 cone (±100 g)', 150, 2.5, 26, 4, 'dessert'],
+  ['Es selendang mayang', '1 mangkuk (±250 g)', 260, 2, 45, 8, 'dessert'],
+  ['Es podeng', '1 mangkuk (±250 g)', 280, 5, 45, 9, 'dessert'],
+  ['Es puter / es dung-dung', '1 cup (±100 g)', 180, 2, 22, 9.5, 'dessert'],
+  ['Ketupat + opor ayam (Lebaran)', '1 porsi', 520, 25, 45, 26, 'jadi'],
+  ['Ketupat sayur (labu + telur)', '1 porsi', 450, 13, 55, 20, 'jadi'],
+  ['Bakwan jagung (perkedel jagung)', '1 buah (±40 g)', 110, 2, 11, 6.5, 'camilan'],
+  ['Pisang kepok rebus', '1 buah (±80 g)', 95, 1, 23, 0.3, 'camilan'],
+  ['Tahu walik (isi aci)', '1 buah', 80, 2.5, 7, 4.5, 'kakilima'],
+  ['Pisang bakar cokelat keju', '1 porsi (2 pisang)', 330, 6, 55, 10, 'kakilima'],
+  ['Roti maryam (cane) + gula / SKM', '1 lembar', 330, 6, 40, 16, 'kakilima'],
+  ['Kentang spiral (tornado potato)', '1 tusuk', 250, 3, 28, 14, 'kakilima'],
+  ['Tahu gimbal (Semarang)', '1 porsi', 520, 22, 50, 26, 'daerah'],
+  ['Mie ongklok (Wonosobo) + sate sapi', '1 porsi', 480, 20, 60, 17, 'daerah'],
+  ['Sate klathak (kambing)', '5 tusuk + kuah', 320, 28, 3, 22, 'daerah'],
+  ['Sambal goreng kentang ati', '1 porsi (±100 g)', 220, 9, 15, 14, 'hewani'],
+  ['Ayam goreng Kalasan', '1 potong paha (±100 g)', 290, 22, 8, 19, 'hewani'],
+  ['Ayam ungkep bumbu kuning (goreng)', '1 potong (±100 g)', 260, 24, 3, 17, 'hewani'],
+  ['Ikan teri balado', '2 sdm (±30 g)', 120, 9, 4, 7.5, 'hewani'],
+  ['Omelet (2 telur + keju / sosis)', '1 porsi', 260, 17, 3, 20, 'hewani'],
+  ['Pepes jamur', '1 bungkus (±100 g)', 70, 3, 8, 3, 'sayur'],
+  ['Tumis brokoli wortel', '1 porsi (±100 g)', 70, 3, 8, 3.5, 'sayur'],
+  ['Tumis terong (kecap / bawang)', '1 porsi (±100 g)', 110, 1.5, 10, 7.5, 'sayur'],
+  ['Sayur tauco (Medan)', '1 mangkuk (±200 g)', 130, 6, 12, 7, 'sayur'],
+  ['Sup jagung telur', '1 mangkuk (±250 g)', 150, 6, 22, 4.5, 'sayur'],
+  ['Cah toge ikan asin', '1 porsi (±100 g)', 110, 7, 6, 6.5, 'sayur'],
+  ['Sayur pepaya muda (santan)', '1 mangkuk (±200 g)', 150, 3, 12, 10, 'sayur'],
+  ['Sayur bening daun kelor', '1 mangkuk (±200 g)', 50, 3, 7, 1, 'sayur'],
+  ['Ubi cilembu panggang', '1 buah (±150 g)', 200, 2.5, 47, 0.3, 'pokok'],
+  ['Jambu air', '3 buah (±100 g)', 25, 0.6, 5.7, 0.3, 'buah'],
+  ['Kesemek', '1 buah (±150 g)', 105, 0.9, 25, 0.3, 'buah'],
+  ['Buah srikaya', '1 buah (±100 g)', 95, 2, 21, 0.3, 'buah'],
+  ['Lemon', '1 buah (±60 g)', 17, 0.7, 5.5, 0.2, 'buah'],
+  ['Plum', '1 buah (±65 g)', 30, 0.5, 6.8, 0.2, 'buah'],
+  ['Persik', '1 buah (±150 g)', 60, 1.4, 14, 0.4, 'buah'],
+  ['Daging kelapa muda', '½ gelas (±80 g)', 80, 0.8, 3, 7, 'buah'],
 ];
 const FOOD_PAGE = 150;          // menu per halaman di daftar Makanan
 const FOOD_DB = FOOD_RAW.map((r, i) => ({
@@ -1924,7 +2125,7 @@ function starterXp(g = state.game) {
 /* ---------- Panduan singkat untuk pengguna baru ---------- */
 const GUIDE_STEPS = [
   { emoji: '👤', title: 'Isi profil sekali saja', text: 'Masukkan usia, tinggi, berat &amp; berat target di tab <b>Profil</b>. SehatKu langsung menghitung jatah kalori harianmu.' },
-  { emoji: '🍽️', title: 'Catat makan &amp; minum', text: 'Buka <b>📝 Catat → Makanan</b>, ketik nama makanannya (mis. “nasi goreng”), ketuk, lalu pilih porsinya. Minum air cukup ketuk <b>+1 gelas air</b> di Beranda.' },
+  { emoji: '🍽️', title: 'Catat makan &amp; minum', text: 'Buka <b>📝 Catat → Makanan</b>, ketik nama makanan atau merek snack-nya (mis. “nasi goreng”, “Chitato”), ketuk, lalu pilih porsinya. Minum air cukup ketuk <b>+1 gelas air</b> di Beranda.' },
   { emoji: '🏃', title: 'Catat olahraga &amp; berat', text: 'Olahraga dicatat di <b>📝 Catat → Olahraga</b>. Timbang badan cukup seminggu sekali, lalu catat di <b>📝 Catat → Berat</b>.' },
   { emoji: '🏠', title: 'Cek Beranda setiap hari', text: 'Lihat <b>sisa kalori</b> &amp; gizi, lalu pakai tombol cepat di bawahnya. Lingkaran hijau = masih aman, merah = sudah kelebihan. Saran harian ada di bagian bawah.' },
   { emoji: '📊', title: 'Pantau perkembangan', text: 'Di <b>📊 Statistik</b> ada rata-rata kalori &amp; protein, grafik harian, sumber kalori terbesar, dan kalender konsistensi mencatat.' },
@@ -1965,7 +2166,7 @@ const EQUIVALENTS = [
 ];
 
 /* ---------- Seru: boss mingguan, Tebak Kalori, Peta Nusantara, lelucon ---------- */
-const NEWS_VERSION = '2.7';        // pengumuman fitur baru tampil sekali per versi
+const NEWS_VERSION = '2.8';        // pengumuman fitur baru tampil sekali per versi
 const BOSS_EPOCH = '2024-01-01';   // hari Senin; boss berganti tiap minggu dihitung dari tanggal ini
 const TRIP_DAYS = 90;              // mode jaga berat: 90 hari mencatat = sampai Merauke
 
@@ -2089,6 +2290,26 @@ const CITIES = [
 ];
 
 const FOOD_EMOJI_RULES = [
+  // v2.8: snack & minuman supermarket + menu tambahan — pola khusus nama baru (makanan lama tetap sama)
+  [/^(?:chitato|lay's|japota|potabee|pringles|piattos|qtela|kusuka|garuda pilus|kentang spiral)/i, '🥔'],
+  [/^(?:cheetos|chiki balls|twistko|momogi|taro net|jetz|bakwan jagung)/i, '🌽'], [/^(?:doritos|happy tos)/i, '🌮'],
+  [/^(?:garuda rosta|kacang kulit garuda|kacang sukro|mr\. p )/i, '🥜'], [/^rumput laut renyah/i, '🌿'], [/^mie gemez/i, '🍜'],
+  [/^(?:roma |biskuat|good time|khong guan|monde |nissin |hatari|better \(|slai o'lai|hello panda|lotus biscoff|tim tam|gery saluut|nextar|oishi pillows|tango wafer|richeese nabati|chocolatos)/i, '🍪'],
+  [/^(?:beng-beng|delfi |silverqueen|cadbury|toblerone|kitkat|kinder |snickers|choki-choki|pocky|milo nuggets|fitbar)/i, '🍫'],
+  [/^soyjoy/i, '🌱'], [/^(?:yupi|permen kopiko|mentos|milkita)/i, '🍬'], [/^chupa chups/i, '🍭'], [/^jeli cup/i, '🍮'],
+  [/^(?:teh botol|teh pucuk|fruit tea|frestea|teh kotak|teh gelas|buavita|floridina|minute maid|ale-ale|mogu mogu|ultra sari)/i, '🧃'],
+  [/^(?:nu green tea|ichi ocha)/i, '🍵'],
+  [/^(?:pocari|mizone|hydro coco|coca-cola|fanta|nutrisari|pop ice|extra joss|es extra joss|kratingdaeng|es soda gembira)/i, '🥤'],
+  [/^(?:ultra milk|frisian flag uht|milku |cimory)/i, '🥛'],
+  [/^(?:good day|kopiko 78|nescafé|golda|kopi kenangan|luwak white|kapal api|abc kopi|torabika|top coffee)/i, '☕'],
+  [/^adem sari|^es jeruk nipis|^lemon(?: madu hangat)?$/i, '🍋'], [/^you c1000/i, '🍊'],
+  [/^(?:indomie|mie sedaap|sarimi|pop mie|lemonilo|samyang)/i, '🍜'], [/^(?:so good|fiesta) chicken nugget/i, '🍗'],
+  [/^kanzler/i, '🌭'], [/^(?:sari roti|aoka)/i, '🍞'], [/^koko krunch/i, '🥣'],
+  [/^(?:wall's|aice (?:sweet|chocolate)|campina|es krim cone \(mixue\))/i, '🍦'], [/^aice mochi/i, '🍡'],
+  [/^(?:teh telur|wedang secang|bir pletok)/i, '🍵'], [/^teh rosella/i, '🌺'], [/^es (?:selendang mayang|podeng|puter)/i, '🍧'],
+  [/^ketupat (?:\+ opor|sayur)/i, '🍛'], [/^pisang (?:kepok rebus|bakar)/i, '🍌'], [/^sambal goreng kentang/i, '🌶️'],
+  [/^omelet/i, '🍳'], [/^pepes jamur/i, '🍄'], [/^tumis brokoli/i, '🥦'], [/^cah toge/i, '🥗'], [/^(?:plum|persik)$/i, '🍑'],
+  [/^daging kelapa/i, '🥥'],
   // v2.6: menu tambahan — hanya pola yang tidak mengenai nama makanan lama
   [/^nasi goreng/i, '🍛'], [/^mie ayam/i, '🍜'], [/soun/i, '🍜'], [/paru goreng/i, '🥩'], [/kacang panjang/i, '🥗'],
   [/kubis|daun pepaya/i, '🥬'], [/susu kambing/i, '🥛'], [/kacang atom/i, '🥜'], [/lupis|bingka/i, '🍡'], [/sosis solo/i, '🌯'],
@@ -2162,7 +2383,7 @@ const FOOD_EMOJI_RULES = [
 const CAT_EMOJI = {
   pokok: '🍚', hewani: '🍗', nabati: '🌱', sayur: '🥗', buah: '🍎', minuman: '🥤', camilan: '🍪', jadi: '🍱', lain: '🧂',
   kakilima: '🍢', kafe: '☕', resto: '🍽️', dessert: '🍰', foodcourt: '🍔', chinese: '🥡',
-  daerah: '🍛', jajan: '🍡', asia: '🥢', kemasan: '🛒', diet: '🥗',
+  daerah: '🍛', jajan: '🍡', asia: '🥢', kemasan: '🛒', diet: '🥗', snack: '🍿', minkemasan: '🧃',
 };
 
 /* ---------- Hadiah level: peti, stiker, aksesori, tema + game Tangkap Sayur ---------- */
@@ -2863,6 +3084,11 @@ const SEARCH_ALIASES = [
   [/\bcoklat\b/g, 'cokelat'], [/\btelor\b/g, 'telur'], [/\bmi\b/g, 'mie'], [/\bbakmie\b/g, 'bakmi'], [/\bsop\b/g, 'sup'],
   [/\bsoup\b/g, 'sup'], [/\bkwetiaw\b/g, 'kwetiau'], [/\bcapcai\b/g, 'capcay'], [/\bnasgor\b/g, 'nasi goreng'],
   [/\bsatay\b/g, 'sate'], [/\bstrawberry\b/g, 'stroberi'], [/\bpokat\b/g, 'alpukat'], [/\bpete\b/g, 'petai'],
+  // v2.8: cara orang biasa mengetik merek
+  [/\blays\b/g, "lay's"], [/\bwalls\b/g, "wall's"], [/\bbengbeng\b/g, 'beng-beng'], [/\bgoodtime\b/g, 'good time'],
+  [/\bgoodday\b/g, 'good day'], [/\bultramilk\b/g, 'ultra milk'], [/\b(?:cocacola|coke)\b/g, 'coca-cola'], [/\bnescafe\b/g, 'nescafé'],
+  [/\bindomi\b/g, 'indomie'], [/\bsedap\b/g, 'sedaap'], [/\bciki\b/g, 'chiki'], [/\bcitato\b/g, 'chitato'],
+  [/\b(?:sprite|pepsi)\b/g, 'bersoda'], [/\b(?:bear|brand)\b/g, 'beruang'], [/\bokky\b/g, 'jeli'],
 ];
 const searchForm = s => SEARCH_ALIASES.reduce((t, [re, to]) => t.replace(re, to), String(s).toLowerCase());
 const searchHay = f => {
@@ -3588,7 +3814,7 @@ function viewFood() {
     <div class="card">
       <div class="card-head"><h3>➕ Tambah makanan</h3><button type="button" class="btn small" data-action="manualFood">✏️ Input manual</button></div>
       ${ui.pendingMeal ? `<div class="hint-box"><span>Menambahkan ke <b>${mealLabel(ui.pendingMeal)}</b></span><button type="button" class="x-btn" data-action="clearPending" aria-label="Batal">×</button></div>` : ''}
-      <input class="input" id="foodSearch" type="search" placeholder="Cari makanan… (mis. nasi, ayam, tempe)" value="${esc(ui.foodQuery)}" data-input="foodSearch" autocomplete="off">
+      <input class="input" id="foodSearch" type="search" placeholder="Cari makanan… (mis. ayam, Chitato)" value="${esc(ui.foodQuery)}" data-input="foodSearch" autocomplete="off">
       <div class="chips" id="foodChips">${foodChipsHtml()}</div>
       ${recent}
       <div class="food-results" id="foodResults">${foodResultsHtml()}</div>
@@ -4200,22 +4426,45 @@ function openWelcome() {
     </div>`, { type: 'welcome' });
 }
 function openNews() {
-  const missedMenu = compareVersions(state.game.news || '0', '2.6') < 0;   // belum lihat kabar menu 938 makanan
+  const seen = state.game.news || '0';
+  if (compareVersions(seen, '2.7') < 0) {
+    // Belum lihat kabar 2.7 (pet & game dihapus) → tampilkan itu dulu, plus kabar snack 2.8
+    const missedMenu = compareVersions(seen, '2.6') < 0;   // belum lihat kabar menu 938 makanan
+    openModal(`
+      <div class="welcome">
+        <div class="logo">🎯</div>
+        <h2>SehatKu sekarang fokus menghitung kalori</h2>
+        <p>Pet, game, level &amp; lencana sudah dihapus supaya aplikasinya lebih ringan dan benar-benar membantu target kalori &amp; berat badanmu.</p>
+        <ul class="intro-list">
+          <li>🏠 <b>Beranda</b>: sisa kalori, gizi, air minum, berat &amp; langkah langsung terlihat</li>
+          <li>📝 <b>Catat</b>: makanan (${fmt(FOOD_DB.length)} menu), olahraga &amp; berat badan</li>
+          <li>📊 <b>Statistik</b>: rata-rata, grafik kalori, sumber kalori terbesar &amp; konsistensi mencatat</li>
+          <li>🎨 <b>Tema warna</b> sekarang bebas dipilih di Profil</li>
+          <li>🛒 <b>Baru</b>: snack &amp; minuman supermarket — Chitato, Beng-Beng, Teh Botol, Indomie &amp; lainnya</li>
+          ${missedMenu ? '<li>🍱 Juga baru: menu makanan lebih lengkap — masakan daerah, jajan pasar, Jepang/Korea, kemasan &amp; menu diet</li>' : ''}
+        </ul>
+        <p class="tiny muted">Catatan makanan, olahraga, berat &amp; akunmu tetap utuh.</p>
+        <div class="modal-actions" style="justify-content:center">
+          <button type="button" class="btn primary" data-action="newsGo">Oke, mulai 👍</button>
+        </div>
+      </div>`, { type: 'news' });
+    return;
+  }
   openModal(`
     <div class="welcome">
-      <div class="logo">🎯</div>
-      <h2>SehatKu sekarang fokus menghitung kalori</h2>
-      <p>Pet, game, level &amp; lencana sudah dihapus supaya aplikasinya lebih ringan dan benar-benar membantu target kalori &amp; berat badanmu.</p>
+      <div class="logo">🛒</div>
+      <h2>Snack &amp; minuman supermarket sudah ada!</h2>
+      <p>Menu makanan jadi <b>${fmt(FOOD_DB.length)}</b>. Camilan &amp; minuman yang biasa dibeli di supermarket &amp; minimarket sekarang tinggal dicari.</p>
       <ul class="intro-list">
-        <li>🏠 <b>Beranda</b>: sisa kalori, gizi, air minum, berat &amp; langkah langsung terlihat</li>
-        <li>📝 <b>Catat</b>: makanan (${fmt(FOOD_DB.length)} menu), olahraga &amp; berat badan</li>
-        <li>📊 <b>Statistik</b>: rata-rata, grafik kalori, sumber kalori terbesar &amp; konsistensi mencatat</li>
-        <li>🎨 <b>Tema warna</b> sekarang bebas dipilih di Profil</li>
-        ${missedMenu ? '<li>🍱 Juga baru: menu makanan lebih lengkap — masakan daerah, jajan pasar, Jepang/Korea, kemasan &amp; menu diet</li>' : ''}
+        <li>🍿 <b>Snack supermarket</b>: Chitato, Qtela, Beng-Beng, SilverQueen, Roma, Tango, Pocky …</li>
+        <li>🧃 <b>Minuman kemasan</b>: Teh Botol, Teh Pucuk, Ultra Milk, Pocari, Good Day, Coca-Cola …</li>
+        <li>🍜 Mie instan (Indomie, Mie Sedaap), nugget, roti &amp; es krim kemasan</li>
+        <li>🍽️ Plus menu rumahan, jus &amp; buah tambahan</li>
       </ul>
-      <p class="tiny muted">Catatan makanan, olahraga, berat &amp; akunmu tetap utuh.</p>
+      <p class="tiny muted">Nilai gizi produk mengikuti label kemasan (per sajian atau per bungkus) — cek porsinya saat mencatat.</p>
       <div class="modal-actions" style="justify-content:center">
-        <button type="button" class="btn primary" data-action="newsGo">Oke, mulai 👍</button>
+        <button type="button" class="btn" data-action="newsDone">Nanti saja</button>
+        <button type="button" class="btn primary" data-action="newsGo" data-cat="snack">Lihat snack 🍿</button>
       </div>
     </div>`, { type: 'news' });
 }
@@ -6497,9 +6746,17 @@ const actions = {
     render();
   },
   newsDone: () => closeModal(),
-  newsGo: () => {
+  newsGo: el => {
     closeModal();
-    setTab('beranda');
+    const cat = el && el.dataset ? el.dataset.cat : '';
+    if (cat) {
+      // Kabar menu baru → langsung buka daftar Makanan di kategori itu
+      ui.foodCat = cat;
+      ui.foodQuery = '';
+      setTab('makanan');
+      const chip = $('#foodChips .chip.active');
+      if (chip && chip.scrollIntoView) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+    } else setTab('beranda');
   },
   installAndroid: () => openAndroidInstall(),
   installIos: () => openIosInstall(),
