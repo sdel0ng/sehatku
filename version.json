@@ -1,10 +1,10 @@
 {
-  "version": "2.6",
-  "date": "2026-12-02",
+  "version": "2.7",
+  "date": "2026-12-07",
   "apk": 1,
   "notes": [
-    "🍱 Menu makanan jadi 938: +606 makanan & minuman baru",
-    "🍛 Kategori baru: masakan daerah, kue & jajan pasar, Jepang/Korea/Asia, kemasan & instan, sehat & diet",
-    "🔎 Pencarian lebih pintar: coklat = cokelat, telor = telur, mi = mie, sop = sup"
+    "🎯 SehatKu sekarang fokus menghitung kalori: pet, game, level & lencana dihapus",
+    "📊 Statistik baru: konsistensi mencatat (streak, rekor & kalender 12 minggu)",
+    "🎨 Semua tema warna bebas dipilih di Profil — catatan & akunmu tetap utuh"
   ]
 }
